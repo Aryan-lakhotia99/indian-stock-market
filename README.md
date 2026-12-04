@@ -19,7 +19,6 @@ Built for **Antigravity**, **Claude Code**, **Cursor**, and **Gemini CLI**, this
 ## Table of Contents
 
 - [How It Works (Architecture)](#how-it-works-architecture)
-- [See It In Action (Real Output Previews)](#see-it-in-action-real-output-previews)
 - [Beginner 2-Minute Setup (Copy-Paste Prompts)](#beginner-2-minute-setup-copy-paste-prompts)
 - [Mode A1 & A2: Fundamental Discovery & Stock Audit](#mode-a1--a2-fundamental-discovery--stock-audit)
 - [Mode B: Broad-NSE Intraday Scanner & Trade Helper](#mode-b-broad-nse-intraday-scanner--trade-helper)
@@ -48,31 +47,6 @@ flowchart TD
     S2 --> O2["GO/AVOID, Trigger Entry, Stop-Loss, 1:2 & 1:3 Targets, Share Qty (1% Risk)"]
     S3 --> O3["Direct TER, Rolling Beat %, Overlap Verdict, Core-Satellite SIP/STP Timing"]
 ```
-
----
-
-## See It In Action (Real Output Previews)
-
-All previews below are real outputs generated on **2026-12-04** using the bundled scripts (full exported sample files live in [`examples/`](./examples)):
-
-### 1. Mode B — Broad-NSE Intraday Setup Scanner (`Nifty 500` / `All-NSE EQ`, Not Just Nifty 50)
-> Sample generated in [examples/sample_intraday_scan.md](./examples/sample_intraday_scan.md) (`197 / 200` liquid evaluated, showing **all** qualifying non-Nifty 50 & Nifty 50 setups)
-
-| Ticker | Bias | Confluence Setup | LTP (₹) | Entry (₹) | Stop-Loss (₹) | Target 1 (1:2) | RVOL | Turnover (₹ Cr) | Qty (1% Risk) |
-| :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **PATANJALI.NS** | SHORT | ORB Breakdown + Bearish Engulfing | 393.00 | 397.95 | 401.40 | 391.05 | 9.20x | 123.6 | 289 |
-| **OFSS.NS** | SHORT | ORB Breakdown + Bearish Marubozu | 9,453.00 | 9,395.30 | 9,441.68 | 9,302.54 | 6.50x | 73.5 | 21 |
-| **ICICIBANK.NS** | LONG | ORB Breakout + Three White Soldiers | 1,663.00 | 1,664.83 | 1,660.61 | 1,673.27 | 4.82x | 1,688.3 | 236 |
-| **AXISBANK.NS** | LONG | ORB Breakout + Morning Star | 1,443.00 | 1,450.22 | 1,444.37 | 1,461.92 | 3.93x | 1,856.7 | 170 |
-| **PREMIERENE.NS** | SHORT | ORB Breakdown + Bearish Engulfing | 815.00 | 812.74 | 815.07 | 808.08 | 4.29x | 48.1 | 429 |
-
-### 2. Mode C — Mutual Fund Rolling Returns, Risk Ratios & Overlap (`mfapi.in`)
-> Sample generated in [examples/sample_mf_comparison.md](./examples/sample_mf_comparison.md) (Benchmark `^NSEI`: `25,698.9`, `-2.56%` off 52W High)
-
-| Direct Plan – Growth Fund | 5Y CAGR | 3Y Rolling Mean | 3Y Benchmark Beat % | Alpha | Beta | Sharpe / Sortino | Down Capture | Max DD |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Parag Parikh Flexi Cap (`122639`)** | `12.54%` | `18.99%` *(Min +0.74%)* | **97.9%** | **+4.85%** | `0.65` | `0.59 / 0.58` | **60.4%** | `-31.2%` |
-| **HDFC Mid Cap (`118989`)** | `18.85%` | `21.07%` *(Min -8.36%)* | **81.2%** | **+6.66%** | `0.89` | `0.51 / 0.46` | `80.8%` | `-39.5%` |
 
 ---
 
