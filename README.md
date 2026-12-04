@@ -55,18 +55,7 @@ flowchart TD
 
 All previews below are real outputs generated on **2026-12-04** using the bundled scripts (full exported sample files live in [`examples/`](./examples)):
 
-### 1. Mode A2 — Fundamental Audit & Big-Bank Target Verification (`LUPIN.NS`)
-> Sample generated in [examples/sample_fundamental_audit.md](./examples/sample_fundamental_audit.md)
-
-| Stock | Score /20 | CMP | Fair Price (32x Ind P/E) | Margin of Safety | PEG | 3Y Target | Street Consensus (Yahoo) | Daily / Weekly Signal | Verdict |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- | :--- |
-| **Lupin (`LUPIN.NS`)** | **17.75–18.5 / 20** *(S1: 9.25, S2: 8.5–9.25)* | ₹2,087 | ₹3,595.8 | **+42.0%** | **0.50** | ₹6,967 | Mean ₹2,286.9 (37 analysts) | **1W:** Bullish breakout; **1D:** Pullback above 20/50-DMA | **BUY (Tranched Accumulate)** |
-
-- **Pros:** EBIT margin expanded from `5.88%` (FY23) → `26.50%` (FY26); ROE `23.76%`; ROCE `28.33%`; D/E `0.29`; OCF surged to `₹7,334.5 Cr` (`26.7%` of revenue).
-- **Cons:** H2 FY27 U.S. revenue moderation expected from *Tolvaptan* & *Mirabegron* generic erosion before FY28 complex launches; ongoing USFDA compliance watch.
-- **Big-Player Targets:** Displays named bank targets (e.g., JP Morgan, Morgan Stanley, Jefferies, Motilal Oswal) **only** when explicitly verified in live search results—never fabricated.
-
-### 2. Mode B — Broad-NSE Intraday Setup Scanner (`Nifty 500` / `All-NSE EQ`, Not Just Nifty 50)
+### 1. Mode B — Broad-NSE Intraday Setup Scanner (`Nifty 500` / `All-NSE EQ`, Not Just Nifty 50)
 > Sample generated in [examples/sample_intraday_scan.md](./examples/sample_intraday_scan.md) (`197 / 200` liquid evaluated, showing **all** qualifying non-Nifty 50 & Nifty 50 setups)
 
 | Ticker | Bias | Confluence Setup | LTP (₹) | Entry (₹) | Stop-Loss (₹) | Target 1 (1:2) | RVOL | Turnover (₹ Cr) | Qty (1% Risk) |
@@ -77,7 +66,7 @@ All previews below are real outputs generated on **2026-12-04** using the bundle
 | **AXISBANK.NS** | LONG | ORB Breakout + Morning Star | 1,443.00 | 1,450.22 | 1,444.37 | 1,461.92 | 3.93x | 1,856.7 | 170 |
 | **PREMIERENE.NS** | SHORT | ORB Breakdown + Bearish Engulfing | 815.00 | 812.74 | 815.07 | 808.08 | 4.29x | 48.1 | 429 |
 
-### 3. Mode C — Mutual Fund Rolling Returns, Risk Ratios & Overlap (`mfapi.in`)
+### 2. Mode C — Mutual Fund Rolling Returns, Risk Ratios & Overlap (`mfapi.in`)
 > Sample generated in [examples/sample_mf_comparison.md](./examples/sample_mf_comparison.md) (Benchmark `^NSEI`: `25,698.9`, `-2.56%` off 52W High)
 
 | Direct Plan – Growth Fund | 5Y CAGR | 3Y Rolling Mean | 3Y Benchmark Beat % | Alpha | Beta | Sharpe / Sortino | Down Capture | Max DD |
