@@ -2,6 +2,7 @@
 
 import os
 import sys
+import tempfile
 import unittest
 
 import numpy as np
@@ -9,7 +10,7 @@ import pandas as pd
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
 
-from common import detect_candlestick_patterns, normalize_nse_ticker, safe_cagr
+from common import detect_candlestick_patterns, export_report, normalize_nse_ticker, safe_cagr
 from fundamental_scan import compute_scorecard
 from intraday_scan import compute_session_vwap, evaluate_intraday_df
 from mf_analyzer import calculate_portfolio_overlap, compute_max_drawdown, compute_rolling_returns
@@ -113,6 +114,21 @@ class SkillMathTests(unittest.TestCase):
         self.assertFalse(roll_1y.empty)
         self.assertLess(abs(float(roll_1y.mean()) - 15.72), 0.5)
         self.assertEqual(compute_max_drawdown(nav), 0.0)
+
+    def test_export_report_md_and_csv(self):
+        rows = [{"Ticker": "LUPIN.NS", "Score": 18.5, "MoS_pct": 42.0}]
+        with tempfile.TemporaryDirectory() as tmp:
+            md_path = os.path.join(tmp, "out.md")
+            csv_path = os.path.join(tmp, "out.csv")
+            export_report(md_path, "Sample Report", rows, ["Note 1"])
+            export_report(csv_path, "Sample Report", rows)
+            with open(md_path, "r", encoding="utf-8") as fh:
+                md_text = fh.read()
+            with open(csv_path, "r", encoding="utf-8") as fh:
+                csv_text = fh.read()
+            self.assertIn("# Sample Report", md_text)
+            self.assertIn("LUPIN.NS", md_text)
+            self.assertIn("Ticker,Score,MoS_pct", csv_text)
 
 
 if __name__ == "__main__":

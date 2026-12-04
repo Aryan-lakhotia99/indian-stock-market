@@ -15,6 +15,7 @@ import yfinance as yf
 from common import (
     compute_rsi,
     detect_candlestick_patterns,
+    export_report,
     fetch_nse_constituents,
     normalize_nse_ticker,
     safe_cagr,
@@ -608,6 +609,7 @@ def main() -> int:
     parser.add_argument("--pat-5y", type=float, default=None, help="Override 5Y Profit CAGR pct (from Screener)")
     parser.add_argument("--prom-pct", type=float, default=None, help="Override Promoter pct (from Screener)")
     parser.add_argument("--public-pct", type=float, default=None, help="Override Public pct (from Screener)")
+    parser.add_argument("--out", type=str, default=None, help="Export results to .md or .csv report file")
     parser.add_argument("--json", action="store_true", help="Print structured JSON output")
     args = parser.parse_args()
 
@@ -623,6 +625,19 @@ def main() -> int:
         if not rec:
             print(f"Error: Could not fetch fundamentals for {args.ticker}", file=sys.stderr)
             return 1
+        if args.out:
+            sc = rec["scorecard"]
+            st = rec["street_targets"]
+            row = [{
+                "Ticker": rec["ticker"], "Name": rec["name"], "Sector": rec["sector"],
+                "CMP": rec["cmp"], "P/E": rec["pe"], "Ind_PE": rec["ind_pe_assumed"],
+                "PEG": rec["peg"], "P/B": rec["pb"], "Score_20": sc["total_score"],
+                "S1_10": sc["stage1_score"], "S2_10": sc["stage2_score"],
+                "Fair_Price": rec["fair_price"], "MoS_pct": rec["mos_pct"],
+                "Target_3Y": rec["target_3y"], "Street_Mean": st.get("mean"),
+                "Daily_RSI": rec["technicals"]["daily_rsi"], "Weekly_RSI": rec["technicals"]["weekly_rsi"],
+            }]
+            export_report(args.out, f"Fundamental Audit: {rec['name']} ({rec['ticker']})", row, [f"Stage 1 Pass: {sc['stage1_pass']} (Gate {sc['stage1_gate']})", f"Street Consensus ({st.get('analysts')} analysts): Rs {st.get('mean')} ({st.get('recommendation')})"])
         if args.json:
             print(json.dumps(rec, indent=2))
         else:
@@ -641,6 +656,16 @@ def main() -> int:
     passing = [r for r in records if _passes_discovery_filter(r) and r["scorecard"]["stage1_pass"]]
     passing.sort(key=lambda r: (r["scorecard"]["total_score"], r["mos_pct"] or -999), reverse=True)
     top_picks = passing[: args.top]
+
+    if args.out:
+        export_rows = [{
+            "Ticker": r["ticker"], "Sector": r["sector"], "CMP": r["cmp"],
+            "PE": r["pe"], "PEG": r["peg"], "Score_20": r["scorecard"]["total_score"],
+            "Fair_Price": r["fair_price"], "MoS_pct": r["mos_pct"],
+            "Target_3Y": r["target_3y"], "Daily_RSI": r["technicals"]["daily_rsi"],
+            "Street_Mean": r["street_targets"].get("mean"),
+        } for r in top_picks]
+        export_report(args.out, f"NSE Long-Term Fundamental Discovery ({args.universe})", export_rows, [f"Scanned {len(records)} tickers; {len(passing)} passed discovery & Stage 1 gate."])
 
     if args.json:
         print(json.dumps({"scanned": len(records), "qualified": len(passing), "top": top_picks}, indent=2))

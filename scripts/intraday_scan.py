@@ -16,6 +16,7 @@ from common import (
     compute_atr,
     compute_rsi,
     detect_candlestick_patterns,
+    export_report,
     fetch_nse_constituents,
     normalize_nse_ticker,
 )
@@ -302,6 +303,7 @@ def main() -> int:
     parser.add_argument("--min-price", type=float, default=50.0, help="Minimum LTP in INR (skips illiquid penny stocks)")
     parser.add_argument("--min-turnover", type=float, default=2.0, help="Minimum intraday session turnover in Rs Cr")
     parser.add_argument("--top", type=int, default=0, help="Limit displayed setups (0 = show ALL qualifying intraday setups)")
+    parser.add_argument("--out", type=str, default=None, help="Export qualifying setups to .md or .csv report file")
     parser.add_argument("--json", action="store_true", help="Emit JSON output")
     args = parser.parse_args()
 
@@ -313,6 +315,9 @@ def main() -> int:
         d15 = _batch_download_intraday([sym], interval="15m", period="10d").get(sym)
         r5 = evaluate_intraday_df(sym, d5, "5m", args.capital, args.risk_pct, args.min_rvol, args.min_price, args.min_turnover)
         r15 = evaluate_intraday_df(sym, d15, "15m", args.capital, args.risk_pct, args.min_rvol, args.min_price, args.min_turnover)
+        if args.out:
+            rows = [r for r in (r5, r15) if r]
+            export_report(args.out, f"Intraday Check: {sym}", rows, [f"Nifty 50 Regime: {nifty.get('regime')} ({nifty.get('latest_bar')})"])
         if args.json:
             print(json.dumps({"nifty_regime": nifty, "5m": r5, "15m": r15}, indent=2))
         else:
@@ -344,6 +349,14 @@ def main() -> int:
             s["15m_setup"] = r15["setup"] if r15 else "N/A"
 
     shown_setups = setups[: args.top] if args.top > 0 else setups
+    if args.out:
+        export_rows = [{
+            "Ticker": s["ticker"], "Bias": s["bias"], "Setup": s["setup"],
+            "LTP": s["ltp"], "Entry": s["entry"], "Stop_Loss": s["stop_loss"],
+            "Target_1_2RR": s["target_1_2rr"], "Target_2_3RR": s["target_2_3rr"],
+            "RVOL": s["rvol"], "Turnover_Cr": s["turnover_cr"], "Qty": s["suggested_qty"],
+        } for s in shown_setups]
+        export_report(args.out, f"NSE Intraday Scanner ({args.universe}, {args.interval})", export_rows, [f"Nifty 50 Regime: {nifty.get('regime')} | Bar: {nifty.get('latest_bar')}", f"Liquid stocks evaluated: {len(evaluated)} / {len(tickers)} | Qualifying setups: {len(setups)}"])
     if args.json:
         print(json.dumps({"universe": args.universe, "nifty_regime": nifty, "total_universe": len(tickers), "liquid_evaluated": len(evaluated), "total_setups": len(setups), "setups": shown_setups, "top_movers": movers}, indent=2))
         return 0

@@ -14,6 +14,8 @@ import pandas as pd
 import requests
 import yfinance as yf
 
+from common import export_report
+
 MFAPI_BASE = "https://api.mfapi.in/mf"
 
 
@@ -299,12 +301,14 @@ def main() -> int:
     p_analyze.add_argument("--codes", nargs="+", required=True, help="Scheme codes (from `search`)")
     p_analyze.add_argument("--benchmark", type=str, default="^NSEI", help="Yahoo benchmark ticker (default ^NSEI)")
     p_analyze.add_argument("--rf", type=float, default=6.5, help="Risk-free rate pct (default 6.5)")
+    p_analyze.add_argument("--out", type=str, default=None, help="Export comparison table to .md or .csv")
     p_analyze.add_argument("--json", action="store_true")
 
     p_overlap = sub.add_parser("overlap", help="Calculate pairwise equity overlap pct across funds")
     p_overlap.add_argument("--json", dest="json_str", type=str, help="JSON mapping {fund: {stock: weight}}")
     p_overlap.add_argument("--file", type=str, help="Path to JSON file mapping {fund: {stock: weight}}")
     p_overlap.add_argument("--stdin", action="store_true", help="Read JSON mapping from stdin")
+    p_overlap.add_argument("--out", type=str, default=None, help="Export overlap summary to .md or .csv")
 
     args = parser.parse_args()
 
@@ -317,6 +321,10 @@ def main() -> int:
     if args.cmd == "analyze":
         funds = [analyze_fund(code, benchmark_symbol=args.benchmark, rf_pct=args.rf) for code in args.codes]
         mkt = get_market_deployment_context(args.benchmark)
+        if args.out:
+            export_rows = [f for f in funds if "error" not in f]
+            notes = [f"Benchmark ({mkt.get('benchmark')}): {mkt.get('level')} | Drawdown from 52W High: {mkt.get('drawdown_from_peak_pct')}% | vs 200-DMA: {mkt.get('vs_200dma_pct'):+.2f}%"] if mkt else None
+            export_report(args.out, "Indian Mutual Fund Quantitative Comparison", export_rows, notes)
         if args.json:
             print(json.dumps({"market_context": mkt, "funds": funds}, indent=2))
             return 0
@@ -355,6 +363,14 @@ def main() -> int:
             return 1
         data = json.loads(raw_text)
         res = calculate_portfolio_overlap(data)
+        if args.out:
+            rows = [{
+                "Fund_A": r["fund_a"], "Fund_B": r["fund_b"],
+                "Overlap_pct": r["overlap_pct"], "Common_Stocks": r["common_stock_count"],
+                "Verdict": r["verdict"],
+                "Top_Shared": ", ".join(f"{s['stock']} ({s['overlap_contrib']}%)" for s in r["top_common_stocks"][:5]),
+            } for r in res]
+            export_report(args.out, "Mutual Fund Portfolio Overlap Report", rows)
         print(json.dumps(res, indent=2))
         return 0
 

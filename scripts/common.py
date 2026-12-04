@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+import os
 from typing import Any
 
 import numpy as np
@@ -265,3 +266,37 @@ def detect_candlestick_patterns(
             })
 
     return hits
+
+
+def export_report(
+    out_path: str,
+    title: str,
+    rows: list[dict[str, Any]],
+    notes: list[str] | None = None,
+) -> str:
+    """Export structured scan/audit rows to `.csv` or `.md` Markdown report."""
+    parent = os.path.dirname(os.path.abspath(out_path))
+    if parent:
+        os.makedirs(parent, exist_ok=True)
+    df = pd.DataFrame(rows)
+    if out_path.lower().endswith(".csv"):
+        df.to_csv(out_path, index=False)
+        return out_path
+
+    lines = [f"# {title}", ""]
+    if notes:
+        for note in notes:
+            lines.append(f"- {note}")
+        lines.append("")
+    if df.empty:
+        lines.append("_No qualifying rows found._")
+    else:
+        headers = [str(c) for c in df.columns]
+        lines.append("| " + " | ".join(headers) + " |")
+        lines.append("| " + " | ".join(["---"] * len(headers)) + " |")
+        for _, row in df.iterrows():
+            vals = [str(row[c]).replace("|", "/") if pd.notna(row[c]) else "-" for c in df.columns]
+            lines.append("| " + " | ".join(vals) + " |")
+    with open(out_path, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(lines) + "\n")
+    return out_path

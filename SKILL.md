@@ -29,7 +29,7 @@ Read [fundamental-scorecard.md](./references/fundamental-scorecard.md) before sc
   ```bash
   python scripts/fundamental_scan.py --universe nifty200 --top 12
   ```
-  Dynamically fetches Nifty 50/200/500 constituents (with offline liquid fallback), pulls multi-year statements (`yfinance`), scores Stage 1 & preliminary Stage 2 metrics, checks Daily/Weekly candlestick signals, and outputs Yahoo Street consensus targets (`mean`, `high`, `low`, `#analysts`).
+  Dynamically fetches Nifty 50/200/500 constituents (with offline liquid fallback), pulls multi-year statements (`yfinance`), scores Stage 1 & preliminary Stage 2 metrics, checks Daily/Weekly candlestick signals, and outputs Yahoo Street consensus targets (`mean`, `high`, `low`, `#analysts`). Add `--out report.md` (or `.csv`) when the user wants a saved report file.
 - **Single-Stock Audit (Mode A2):**
   ```bash
   python scripts/fundamental_scan.py --ticker SYMBOL.NS --industry-pe <OPT_PE>
