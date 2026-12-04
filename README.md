@@ -1,4 +1,4 @@
-# Indian Stock Market (`indian-stock-market`)
+# Indian Stock Market 
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
 ![Tests](https://github.com/Aryan-lakhotia99/indian-stock-market/actions/workflows/tests.yml/badge.svg)
